@@ -1,0 +1,8 @@
+node_modules/
+/dist/
+*.ehpk
+public/models/
+public/test/
+captures/
+.yomiyasu/
+app.json

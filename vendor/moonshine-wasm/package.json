@@ -1,0 +1,17 @@
+{
+  "name": "@moonshine-ai/moonshine-wasm",
+  "version": "0.1.6-release",
+  "description": "moonshine-voice-wasm.tar.gz from the moonshine-ai/moonshine v0.1.6 GitHub release. The npm 0.1.6 build cannot load the split frontend of the Japanese streaming models.",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "module": "./dist/index.js",
+  "main": "./dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "sideEffects": false,
+  "license": "MIT"
+}

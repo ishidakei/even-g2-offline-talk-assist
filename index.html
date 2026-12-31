@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>オフライン会話アシスト</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f2f2f7;
+        --cell: #fff;
+        --text: #000;
+        --sub: #6d6d72;
+        --line: #c6c6c8;
+        --accent: #34c759;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #000;
+          --cell: #1c1c1e;
+          --text: #fff;
+          --sub: #8e8e93;
+          --line: #38383a;
+        }
+      }
+      body {
+        margin: 0;
+        padding: 0 16px 32px;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+        font-size: 17px;
+      }
+      h1 {
+        font-size: 28px;
+        margin: 16px 0 12px;
+      }
+      h2 {
+        font-size: 13px;
+        font-weight: normal;
+        color: var(--sub);
+        margin: 24px 16px 6px;
+      }
+      .group {
+        background: var(--cell);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 44px;
+        padding: 0 16px;
+      }
+      .row + .row {
+        border-top: 0.5px solid var(--line);
+      }
+      .row select,
+      .row input[type='number'] {
+        font: inherit;
+        color: var(--sub);
+        background: transparent;
+        border: none;
+        text-align: right;
+        direction: rtl;
+      }
+      .row input[type='number'] {
+        direction: ltr;
+        width: 4em;
+      }
+      .row input[type='checkbox'] {
+        appearance: none;
+        -webkit-appearance: none;
+        position: relative;
+        flex: none;
+        width: 51px;
+        height: 31px;
+        margin: 0;
+        border-radius: 16px;
+        background: var(--line);
+        transition: background 0.2s;
+      }
+      .row input[type='checkbox']::after {
+        content: '';
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 27px;
+        height: 27px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        transition: transform 0.2s;
+      }
+      .row input[type='checkbox']:checked {
+        background: var(--accent);
+      }
+      .row input[type='checkbox']:checked::after {
+        transform: translateX(20px);
+      }
+      button {
+        font: inherit;
+        color: #007aff;
+        background: none;
+        border: none;
+        padding: 0;
+      }
+      #copy-result,
+      #level {
+        color: var(--sub);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>オフライン会話アシスト</h1>
+    <div
+      id="mirror"
+      style="
+        position: relative;
+        background: #000;
+        color: #4f4;
+        padding: 6px 8px;
+        border-radius: 10px;
+        font-size: 16px;
+        line-height: 1.4;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        -webkit-user-select: text;
+        user-select: text;
+      "
+    ><span id="mirror-clock" style="position: absolute; top: 6px; right: 8px"></span><span id="mirror-text"></span></div>
+    <div class="group" style="margin-top: 12px">
+      <div class="row"><button id="copy" type="button">表示中の文字をコピー</button><span id="copy-result"></span></div>
+    </div>
+
+    <h2>表示</h2>
+    <div class="group">
+      <label class="row">
+        改行する無音の長さ
+        <select id="break-gap">
+          <option value="0">常に改行</option>
+          <option value="0.5">0.5 秒以上</option>
+          <option value="1">1 秒以上</option>
+          <option value="1.5">1.5 秒以上</option>
+          <option value="2">2 秒以上</option>
+          <option value="3">3 秒以上</option>
+          <option value="Infinity">改行しない</option>
+        </select>
+      </label>
+      <label class="row">
+        発話の表示時間
+        <select id="expire">
+          <option value="1">1 分</option>
+          <option value="3">3 分</option>
+          <option value="5">5 分</option>
+        </select>
+      </label>
+      <label class="row">
+        会話が途切れたら消灯
+        <select id="hide-after">
+          <option value="10">10 秒</option>
+          <option value="20">20 秒</option>
+          <option value="30">30 秒</option>
+          <option value="60">1 分</option>
+          <option value="120">2 分</option>
+          <option value="Infinity">消さない</option>
+        </select>
+      </label>
+      <label class="row">表示行数 <input id="rows" type="number" min="2" max="30" /></label>
+    </div>
+
+    <h2>右上に出すもの</h2>
+    <div class="group">
+      <label class="row">日付 <input id="clock-date" type="checkbox" /></label>
+      <label class="row">時刻 <input id="clock-time" type="checkbox" /></label>
+      <label class="row">メガネの電池 <input id="clock-glasses" type="checkbox" /></label>
+      <label class="row">R1 リングの電池 <input id="clock-ring" type="checkbox" /></label>
+    </div>
+
+    <h2>音声</h2>
+    <div class="group">
+      <label class="row">
+        音量の増幅
+        <select id="gain">
+          <option value="1">なし</option>
+          <option value="2">2 倍</option>
+          <option value="4">4 倍</option>
+          <option value="8">8 倍</option>
+        </select>
+      </label>
+      <label class="row">
+        声を拾う感度
+        <select id="vad">
+          <option value="0.5">標準</option>
+          <option value="0.35">高い</option>
+          <option value="0.2">とても高い</option>
+        </select>
+      </label>
+    </div>
+
+    <div id="debug" hidden>
+      <h2>デバッグ</h2>
+      <div class="group">
+        <div class="row">入力の大きさ <span id="level">-</span></div>
+      </div>
+      <pre id="log" style="white-space: pre-wrap; font-size: 12px"></pre>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

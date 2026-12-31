@@ -1,0 +1,27 @@
+{
+  "name": "offline-talk-assist",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "fetch-model": "node scripts/fetch-model.mjs",
+    "dev": "vite --host 0.0.0.0 --port 5174 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "build:debug": "tsc --noEmit && vite build --mode debug",
+    "simulate": "evenhub-simulator http://localhost:5174",
+    "qr": "evenhub qr --url"
+  },
+  "dependencies": {
+    "@evenrealities/even_hub_sdk": "^0.0.16",
+    "@evenrealities/pretext": "^0.1.4",
+    "@moonshine-ai/moonshine-wasm": "file:vendor/moonshine-wasm"
+  },
+  "devDependencies": {
+    "@evenrealities/evenhub-cli": "^0.3.1",
+    "@evenrealities/evenhub-simulator": "^0.9.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4"
+  }
+}

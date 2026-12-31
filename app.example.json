@@ -1,0 +1,12 @@
+{
+  "package_id": "com.example.offlinetalkassist",
+  "edition": "202601",
+  "name": "オフライン会話アシスト",
+  "version": "0.1.15",
+  "min_sdk_version": "0.0.16",
+  "entrypoint": "index.html",
+  "permissions": [
+    { "name": "g2-microphone", "desc": "Transcribes speech from the glasses mic on the phone, without sending audio anywhere." }
+  ],
+  "supported_languages": ["ja"]
+}
